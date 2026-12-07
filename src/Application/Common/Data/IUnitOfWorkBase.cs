@@ -6,7 +6,7 @@ namespace CleanArchitecture.Application.Common.Data;
 /// Represents a Unit of Work that coordinates the work of multiple repositories
 /// and manages transactional boundaries.
 /// </summary>
-public interface IUnitOfWorkBase : ITransactional
+public interface IUnitOfWorkBase
 {
     /// <summary>
     /// Gets a repository instance for the specified aggregate root type.

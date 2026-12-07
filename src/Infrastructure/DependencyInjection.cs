@@ -4,6 +4,7 @@ using CleanArchitecture.Infrastructure.Cache;
 using CleanArchitecture.Infrastructure.Data;
 using CleanArchitecture.Infrastructure.Data.Abstractions;
 using CleanArchitecture.Infrastructure.Data.Aggregates;
+using CleanArchitecture.Infrastructure.Data.Implementations;
 using CleanArchitecture.Infrastructure.Data.Interceptors;
 using EFSeeder;
 using Microsoft.EntityFrameworkCore;
@@ -52,6 +53,7 @@ public static class DependencyInjection
         services.AddHybridCache()
             .AddSerializerFactory(HybridCacheSerializerFactory.Json);
 
+        services.AddScoped<IDatabase, Database>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IAggregateBoundaryProvider, AggregateBoundaryProvider>();
 

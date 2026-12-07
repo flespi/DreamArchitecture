@@ -26,17 +26,4 @@ public class EFUnitOfWork : IUnitOfWork
     {
         return await DbContext.SaveChangesAsync(cancellationToken);
     }
-
-    public virtual async Task<ITransaction> BeginTransactionAsync(CancellationToken cancellationToken = default)
-    {
-        if (DbContext.Database.IsRelational())
-        {
-            var transaction = await DbContext.Database.BeginTransactionAsync(cancellationToken);
-            return new EFTransaction(transaction);
-        }
-        else
-        {
-            return new FakeTransaction();
-        }
-    }
 }
