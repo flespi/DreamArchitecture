@@ -2,9 +2,7 @@
 using CleanArchitecture.Application.Common.Processing;
 using CleanArchitecture.Application.FunctionalTests.Internal.Services;
 using CleanArchitecture.Infrastructure.Data;
-using EFSeeder;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Diagnostics;
+using CleanArchitecture.Infrastructure.Data.Abstractions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -21,19 +19,8 @@ public static class DependencyInjection
         services.AddLogging();
 
         services
-            .RemoveDbContext<ApplicationDbContext>()
-            .AddDbContext<ApplicationDbContext>((sp, options) =>
-            {
-                var connectionString = registralOptions.Container.GetConnectionString();
-                var interceptors = sp.GetServices<ISaveChangesInterceptor>();
-
-                var seeder = sp.GetRequiredService<DbContextSeeder<ApplicationDbContext>>();
-
-                options
-                    .UseSqlServer(connectionString)
-                    .AddInterceptors(interceptors)
-                    .UseAsyncSeeding(seeder);
-            });
+            .RemoveAllKeyed<ConnectionStringEntry>("CleanArchitectureDb")
+            .AddConnectionString("CleanArchitectureDb", _ => registralOptions.Container.GetConnectionString());
 
         services
             .RemoveAll<IIdentityResolver>()

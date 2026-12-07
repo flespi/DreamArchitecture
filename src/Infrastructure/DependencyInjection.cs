@@ -21,15 +21,16 @@ public static class DependencyInjection
         services.AddScoped<ISaveChangesInterceptor, ConcurrentEntityInterceptor>();
         services.AddScoped<ISaveChangesInterceptor, DispatchDomainEventsInterceptor>();
 
-        services.AddDbContextSeeder<ApplicationDbContext>(options =>
+        services.AddConnectionString("CleanArchitectureDb", (sp) =>
         {
-            options.DataSeedersAssembly(typeof(ApplicationDbContext).Assembly);
+            var configuration = sp.GetRequiredService<IConfiguration>();
+            return configuration.GetConnectionString("CleanArchitectureDb");
         });
 
         services.AddDbContext<ApplicationDbContext>((sp, options) =>
         {
-            var configuration = sp.GetRequiredService<IConfiguration>();
-            var connectionString = configuration.GetConnectionString("CleanArchitectureDb");
+            var provider = sp.GetRequiredService<IConnectionStringProvider>();
+            var connectionString = provider.GetConnectionString("CleanArchitectureDb");
 
             ArgumentNullException.ThrowIfNull(connectionString);
 
@@ -41,6 +42,11 @@ public static class DependencyInjection
                 .AddInterceptors(interceptors);
 
             options.ConfigureWarnings(warnings => warnings.Ignore(RelationalEventId.PendingModelChangesWarning));
+        });
+
+        services.AddDbContextSeeder<ApplicationDbContext>(options =>
+        {
+            options.DataSeedersAssembly(typeof(ApplicationDbContext).Assembly);
         });
 
         services.AddHybridCache()
