@@ -6,13 +6,13 @@ namespace CleanArchitecture.Application.FunctionalTests.Internal.Snapshot;
 
 public class DatabaseSnapshot : IAsyncEcoLifetime
 {
-    private readonly IDbConnectionFactory _connectionFactory;
+    private readonly DbConnectionFactory _connectionFactory;
     private readonly RespawnerOptions? _snapshotOptions;
 
     private Respawner? _snapshot;
 
     public DatabaseSnapshot(
-        IDbConnectionFactory connectionFactory,
+        DbConnectionFactory connectionFactory,
         RespawnerOptions? snapshotOptions)
     {
         _connectionFactory = connectionFactory;
@@ -21,7 +21,7 @@ public class DatabaseSnapshot : IAsyncEcoLifetime
 
     public async ValueTask InitializeAsync()
     {
-        await using var connection = _connectionFactory.CreateConnection();
+        await using var connection = _connectionFactory();
         await connection.OpenAsync();
 
         _snapshot = await Respawner.CreateAsync(connection, _snapshotOptions);
@@ -31,7 +31,7 @@ public class DatabaseSnapshot : IAsyncEcoLifetime
     {
         if (_snapshot is null) return;
 
-        await using var connection = _connectionFactory.CreateConnection();
+        await using var connection = _connectionFactory();
         await connection.OpenAsync();
 
         await _snapshot.ResetAsync(connection);

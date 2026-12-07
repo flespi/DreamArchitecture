@@ -1,6 +1,6 @@
 ﻿using System.Data.Common;
 using CleanArchitecture.Application.FunctionalTests.Internal.Abstractions;
-using CleanArchitecture.Application.FunctionalTests.Internal.Data;
+using CleanArchitecture.Infrastructure.Data;
 using CleanArchitecture.Infrastructure.Data.Abstractions;
 using DotNet.Testcontainers.Containers;
 using Respawn;
@@ -17,7 +17,7 @@ public class DatabaseSnapshotBuilder
         return this;
     }
 
-    public IAsyncEcoLifetime Build(IDbConnectionFactory connectionFactory)
+    public IAsyncEcoLifetime Build(DbConnectionFactory connectionFactory)
     {
         ArgumentNullException.ThrowIfNull(connectionFactory);
 
@@ -29,8 +29,12 @@ public class DatabaseSnapshotBuilder
         ArgumentNullException.ThrowIfNull(container);
         ArgumentNullException.ThrowIfNull(providerFactory);
 
-        var connectionFactory = new ContainerDbConnectionFactory(container, providerFactory);
+        return new DatabaseSnapshot(CreateConnection, _snapshotOptions);
 
-        return new DatabaseSnapshot(connectionFactory, _snapshotOptions);
+        DbConnection CreateConnection()
+        {
+            var connectionString = container.GetConnectionString();
+            return providerFactory.CreateConnection(connectionString)!;
+        }
     }
 }
