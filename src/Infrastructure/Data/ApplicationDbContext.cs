@@ -23,4 +23,9 @@ public class ApplicationDbContext : DbContext
 
         builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
     }
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        configurationBuilder.UseBigEndianGuid();
+    }
 }

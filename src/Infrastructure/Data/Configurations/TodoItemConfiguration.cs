@@ -8,7 +8,10 @@ public class TodoItemConfiguration : IEntityTypeConfiguration<TodoItem>
 {
     public void Configure(EntityTypeBuilder<TodoItem> builder)
     {
-        builder.HasGuidKey(e => e.Id);
+        builder.HasKey(e => e.Id);
+
+        builder.Property(e => e.Id)
+            .UseGuidV7();
 
         builder.Property(e => e.Title)
             .HasMaxLength(200)
