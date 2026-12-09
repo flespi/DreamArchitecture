@@ -53,7 +53,6 @@ public static class DependencyInjection
         services.AddHybridCache()
             .AddSerializerFactory(HybridCacheSerializerFactory.Json);
 
-        services.AddScoped<IDatabase, Database>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IAggregateBoundaryProvider, AggregateBoundaryProvider>();
 

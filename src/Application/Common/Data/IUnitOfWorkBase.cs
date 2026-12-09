@@ -9,6 +9,12 @@ namespace CleanArchitecture.Application.Common.Data;
 public interface IUnitOfWorkBase
 {
     /// <summary>
+    /// Gets the database instance used to coordinate transactional operations
+    /// against the underlying data store.
+    /// </summary>
+    IDatabase Database { get; }
+
+    /// <summary>
     /// Gets a repository instance for the specified aggregate root type.
     /// </summary>
     /// <typeparam name="T">The type of the aggregate root.</typeparam>

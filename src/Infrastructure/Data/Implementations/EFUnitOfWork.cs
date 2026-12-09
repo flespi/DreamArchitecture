@@ -7,12 +7,15 @@ namespace CleanArchitecture.Infrastructure.Data.Implementations;
 
 public class EFUnitOfWork : IUnitOfWork
 {
+    public IDatabase Database { get; }
+
     public DbContext DbContext { get; }
 
     public IAggregateBoundaryProvider BoundaryProvider { get; }
 
     public EFUnitOfWork(DbContext dbContext, IAggregateBoundaryProvider boundaryProvider)
     {
+        Database = new EFDatabase(dbContext.Database);
         DbContext = dbContext;
         BoundaryProvider = boundaryProvider;
     }
